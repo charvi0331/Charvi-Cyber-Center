@@ -1,5 +1,6 @@
 import {
   BillColorTheme,
+  CashUpiAdjustment,
   CatalogService,
   DiscountType,
   ExpenseEntry,
@@ -15,6 +16,8 @@ const STORAGE_KEYS = {
   INVOICES: 'charvi_csc_invoices_v1',
   INVOICE_SEQ: 'charvi_csc_invoice_seq_v1',
   EXPENSES: 'charvi_csc_expenses_v1',
+  CASH_UPI_ADJUSTMENTS: 'charvi_csc_cash_upi_adj_v1',
+  OPENING_CASH: 'charvi_csc_opening_cash_v1',
 } as const;
 
 export const BILL_COLOR_THEMES: Record<
@@ -291,6 +294,47 @@ export function loadExpenses(): ExpenseEntry[] {
 export function saveExpenses(expenses: ExpenseEntry[]): void {
   try {
     localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expenses));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadCashUpiAdjustments(): CashUpiAdjustment[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.CASH_UPI_ADJUSTMENTS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCashUpiAdjustments(items: CashUpiAdjustment[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.CASH_UPI_ADJUSTMENTS, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadOpeningCash(): number {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.OPENING_CASH);
+    if (!raw) return 0;
+    const val = parseFloat(raw);
+    return Number.isFinite(val) && val >= 0 ? val : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveOpeningCash(amount: number): void {
+  try {
+    localStorage.setItem(
+      STORAGE_KEYS.OPENING_CASH,
+      String(Math.max(0, Number(amount) || 0))
+    );
   } catch {
     // Ignore storage quota errors
   }

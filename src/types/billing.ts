@@ -110,4 +110,25 @@ export interface ExpenseEntry {
   createdAt: string;
 }
 
-export type AppView = 'billing' | 'history' | 'expenses' | 'services' | 'settings';
+export type CashUpiChannel = 'Cash' | 'UPI';
+
+export type CashUpiDirection = 'in' | 'out';
+
+export interface CashUpiAdjustment {
+  id: string;
+  channel: CashUpiChannel;
+  direction: CashUpiDirection;
+  title: string;
+  amount: number;
+  date: string; // YYYY-MM-DD
+  referenceNote: string;
+  createdAt: string;
+}
+
+export type AppView =
+  | 'billing'
+  | 'history'
+  | 'monitor'
+  | 'expenses'
+  | 'services'
+  | 'settings';

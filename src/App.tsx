@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeftRight,
   FilePlus2,
   History,
   Menu,
@@ -10,12 +11,14 @@ import {
   X,
 } from 'lucide-react';
 import BillingCounter from './components/BillingCounter';
+import CashUpiMonitor from './components/CashUpiMonitor';
 import ExpensesFinance from './components/ExpensesFinance';
 import InvoiceHistory from './components/InvoiceHistory';
 import ServiceCatalogManager from './components/ServiceCatalogManager';
 import SettingsView from './components/SettingsView';
 import {
   AppView,
+  CashUpiAdjustment,
   CatalogService,
   DiscountType,
   ExpenseEntry,
@@ -32,12 +35,16 @@ import {
   getNextInvoiceNumber,
   incrementInvoiceSequence,
   isTodayIso,
+  loadCashUpiAdjustments,
   loadExpenses,
   loadInvoices,
+  loadOpeningCash,
   loadServices,
   loadShopProfile,
+  saveCashUpiAdjustments,
   saveExpenses,
   saveInvoices,
+  saveOpeningCash,
   saveServices,
   saveShopProfile,
 } from './utils/billingStorage';
@@ -45,6 +52,7 @@ import {
 const VIEW_LABELS: Record<AppView, string> = {
   billing: 'Billing Counter',
   history: 'Saved Invoices',
+  monitor: 'UPI & Cash Monitor',
   expenses: 'Expenses & Finance',
   services: 'Service Prices',
   settings: 'Shop & UPI Settings',
@@ -59,6 +67,10 @@ export default function App() {
   const [services, setServices] = useState<CatalogService[]>(() => loadServices());
   const [invoices, setInvoices] = useState<SavedInvoice[]>(() => loadInvoices());
   const [expenses, setExpenses] = useState<ExpenseEntry[]>(() => loadExpenses());
+  const [adjustments, setAdjustments] = useState<CashUpiAdjustment[]>(() =>
+    loadCashUpiAdjustments()
+  );
+  const [openingCash, setOpeningCash] = useState<number>(() => loadOpeningCash());
 
   // Active invoice draft state
   const [editingInvoiceId, setEditingInvoiceId] = useState<string | null>(null);
@@ -104,6 +116,14 @@ export default function App() {
     saveExpenses(expenses);
   }, [expenses]);
 
+  useEffect(() => {
+    saveCashUpiAdjustments(adjustments);
+  }, [adjustments]);
+
+  useEffect(() => {
+    saveOpeningCash(openingCash);
+  }, [openingCash]);
+
   // Recalculate totals live
   const calculations = useMemo(() => {
     return calculateInvoiceTotals(
@@ -130,10 +150,17 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [saveFeedback]);
 
-  const todayTotal = useMemo(() => {
-    return invoices
-      .filter((inv) => isTodayIso(inv.createdAt))
-      .reduce((sum, inv) => sum + inv.grandTotal, 0);
+  const todayTotals = useMemo(() => {
+    let total = 0;
+    let cash = 0;
+    let upi = 0;
+    for (const inv of invoices) {
+      if (!isTodayIso(inv.createdAt)) continue;
+      total += inv.grandTotal;
+      if (inv.paymentMode === 'Cash') cash += inv.amountPaid;
+      if (inv.paymentMode === 'UPI') upi += inv.amountPaid;
+    }
+    return { total, cash, upi };
   }, [invoices]);
 
   const handleAddService = (service: CatalogService) => {
@@ -332,6 +359,14 @@ export default function App() {
     setExpenses((prev) => prev.filter((e) => e.id !== id));
   };
 
+  const handleAddAdjustment = (entry: CashUpiAdjustment) => {
+    setAdjustments((prev) => [entry, ...prev]);
+  };
+
+  const handleDeleteAdjustment = (id: string) => {
+    setAdjustments((prev) => prev.filter((a) => a.id !== id));
+  };
+
   const navItems: Array<{
     id: AppView;
     label: string;
@@ -344,6 +379,11 @@ export default function App() {
       label: 'Saved Invoices',
       icon: History,
       count: invoices.length,
+    },
+    {
+      id: 'monitor',
+      label: 'UPI & Cash Monitor',
+      icon: ArrowLeftRight,
     },
     {
       id: 'expenses',
@@ -403,12 +443,20 @@ export default function App() {
           })}
         </nav>
 
-        <div className="p-4 m-3 rounded-lg bg-slate-800/70 border border-slate-700/70 shadow-inner text-xs">
+        <button
+          type="button"
+          onClick={() => handleSelectNav('monitor')}
+          className="p-3.5 m-3 rounded-lg bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 shadow-inner text-left text-xs transition-colors cursor-pointer"
+        >
           <div className="text-slate-400">Today's Collection</div>
           <div className="mt-1 font-mono tabular-nums text-base font-bold text-white">
-            {formatINR(todayTotal)}
+            {formatINR(todayTotals.total)}
           </div>
-        </div>
+          <div className="mt-2 pt-2 border-t border-slate-700/70 flex items-center justify-between text-[11px] font-mono tabular-nums">
+            <span className="text-emerald-300">Cash {formatINR(todayTotals.cash)}</span>
+            <span className="text-blue-300">UPI {formatINR(todayTotals.upi)}</span>
+          </div>
+        </button>
       </aside>
 
       {/* Mobile Drawer Navigation */}
@@ -564,6 +612,18 @@ export default function App() {
                 handleResetBill();
                 setActiveView('billing');
               }}
+            />
+          )}
+
+          {activeView === 'monitor' && (
+            <CashUpiMonitor
+              invoices={invoices}
+              expenses={expenses}
+              adjustments={adjustments}
+              openingCash={openingCash}
+              onOpeningCashChange={setOpeningCash}
+              onAddAdjustment={handleAddAdjustment}
+              onDeleteAdjustment={handleDeleteAdjustment}
             />
           )}
 
