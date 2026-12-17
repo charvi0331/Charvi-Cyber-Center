@@ -178,33 +178,35 @@ export default function InvoiceHistory({
       {/* 4-Column Revenue Summary Strip */}
       <section
         aria-label="Revenue Summary"
-        className="surface-3d rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 no-print"
+        className="surface-3d rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-700/80 no-print"
       >
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Today's Revenue</div>
-          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-950">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Today's Revenue</div>
+          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-950 dark:text-white">
             {formatINR(summary.todayRevenue)}
           </div>
         </div>
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Today's Bills</div>
-          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-950">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Today's Bills</div>
+          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-950 dark:text-white">
             {summary.todayBills}
           </div>
         </div>
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Total Revenue</div>
-          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-950">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Revenue</div>
+          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-950 dark:text-white">
             {formatINR(summary.totalRevenue)}
           </div>
         </div>
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Outstanding Balance Due
           </div>
           <div
             className={`mt-1.5 text-2xl font-bold font-mono tabular-nums ${
-              summary.totalDue > 0 ? 'text-red-700' : 'text-emerald-700'
+              summary.totalDue > 0
+                ? 'text-red-700 dark:text-red-400'
+                : 'text-emerald-700 dark:text-emerald-400'
             }`}
           >
             {formatINR(summary.totalDue)}
@@ -214,15 +216,15 @@ export default function InvoiceHistory({
 
       {/* Search, Filters & Table */}
       <section className="surface-3d rounded-xl no-print">
-        <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[240px] max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search invoice #, reference #, customer, phone..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+              className="w-full pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
             />
           </div>
 
@@ -242,8 +244,8 @@ export default function InvoiceHistory({
                   onClick={() => setStatusFilter(tab.id)}
                   className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
                     statusFilter === tab.id
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -256,7 +258,7 @@ export default function InvoiceHistory({
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value as DateFilter)}
               aria-label="Filter by date range"
-              className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
+              className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
             >
               <option value="all">All Time</option>
               <option value="today">Today</option>
@@ -268,7 +270,7 @@ export default function InvoiceHistory({
               type="button"
               disabled={filteredInvoices.length === 0}
               onClick={handleExportCsv}
-              className="btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 rounded-md disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0 cursor-pointer"
+              className="btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 rounded-md disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
@@ -279,10 +281,10 @@ export default function InvoiceHistory({
         {/* Table or Empty State */}
         {invoices.length === 0 ? (
           <div className="py-14 px-6 text-center">
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
               No saved invoices yet
             </h3>
-            <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
               Bills saved from the Billing Counter will appear here for daily revenue tracking, quick reprinting, and customer lookup.
             </p>
             <button
@@ -296,7 +298,7 @@ export default function InvoiceHistory({
           </div>
         ) : filteredInvoices.length === 0 ? (
           <div className="py-12 px-6 text-center">
-            <p className="text-sm font-medium text-slate-700">
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
               No invoices match the active filters.
             </p>
             <button
@@ -306,7 +308,7 @@ export default function InvoiceHistory({
                 setStatusFilter('all');
                 setDateFilter('all');
               }}
-              className="mt-2 text-xs font-medium text-blue-700 hover:underline cursor-pointer"
+              className="mt-2 text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
             >
               Reset search and filters
             </button>
@@ -315,7 +317,7 @@ export default function InvoiceHistory({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse min-w-[820px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-left text-xs font-semibold text-slate-600">
+                <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 text-left text-xs font-semibold text-slate-600 dark:text-slate-300">
                   <th className="py-2.5 px-4">Invoice #</th>
                   <th className="py-2.5 px-3">Date & Time</th>
                   <th className="py-2.5 px-3">Customer</th>
@@ -326,56 +328,56 @@ export default function InvoiceHistory({
                   <th className="py-2.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                 {filteredInvoices.map((inv) => {
                   const isDue = inv.balanceDue > 0.01;
                   return (
-                    <tr key={inv.id} className="hover:bg-slate-50/80">
+                    <tr key={inv.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50">
                       <td className="py-2.5 px-4 whitespace-nowrap">
-                        <div className="font-mono tabular-nums font-semibold text-slate-900">
+                        <div className="font-mono tabular-nums font-semibold text-slate-900 dark:text-white">
                           {inv.invoiceNumber}
                         </div>
                         {inv.referenceNumber && (
-                          <div className="text-[11px] font-mono tabular-nums text-slate-500">
+                          <div className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                             Ref: {inv.referenceNumber}
                           </div>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-mono tabular-nums text-slate-600 dark:text-slate-400 whitespace-nowrap">
                         {formatDateTime(inv.createdAt)}
                       </td>
                       <td className="py-2.5 px-3">
-                        <div className="font-medium text-slate-900">
+                        <div className="font-medium text-slate-900 dark:text-slate-100">
                           {inv.customerName || 'Walk-in Customer'}
                         </div>
                         {inv.customerPhone && (
-                          <div className="text-[11px] font-mono tabular-nums text-slate-500">
+                          <div className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                             {inv.customerPhone}
                           </div>
                         )}
                       </td>
                       <td className="py-2.5 px-3 max-w-[240px]">
-                        <div className="truncate text-slate-700">
+                        <div className="truncate text-slate-700 dark:text-slate-300">
                           {inv.items.map((i) => i.description).join(', ')}
                         </div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-[11px] text-slate-400 dark:text-slate-500">
                           {inv.items.length}{' '}
                           {inv.items.length === 1 ? 'line item' : 'line items'}
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         {inv.paymentMode}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                         {formatINR(inv.grandTotal)}
                       </td>
                       <td className="py-2.5 px-3 text-right whitespace-nowrap">
                         {isDue ? (
-                          <span className="font-mono tabular-nums font-semibold text-red-700">
+                          <span className="font-mono tabular-nums font-semibold text-red-700 dark:text-red-400">
                             Due {formatINR(inv.balanceDue)}
                           </span>
                         ) : (
-                          <span className="font-medium text-emerald-700">Paid</span>
+                          <span className="font-medium text-emerald-700 dark:text-emerald-400">Paid</span>
                         )}
                       </td>
                       <td className="py-2.5 px-4 text-right whitespace-nowrap">
@@ -385,7 +387,7 @@ export default function InvoiceHistory({
                               type="button"
                               onClick={() => onMarkPaid(inv.id)}
                               title="Mark Full Paid"
-                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-50 border border-emerald-200 rounded transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 rounded transition-colors cursor-pointer"
                             >
                               <CheckCircle2 className="w-3 h-3" />
                               <span>Mark Paid</span>
@@ -395,7 +397,7 @@ export default function InvoiceHistory({
                             type="button"
                             onClick={() => onReloadInvoice(inv)}
                             title="Reload into Billing Counter"
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 border border-slate-200 rounded transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded transition-colors cursor-pointer"
                           >
                             <RotateCw className="w-3 h-3" />
                             <span>Reload</span>
@@ -404,7 +406,7 @@ export default function InvoiceHistory({
                             type="button"
                             onClick={() => setReprintInvoice(inv)}
                             title="Preview & Reprint Receipt"
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-50 border border-blue-200 rounded transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 border border-blue-200 dark:border-blue-800/70 rounded transition-colors cursor-pointer"
                           >
                             <Printer className="w-3 h-3" />
                             <span>Reprint</span>
@@ -425,7 +427,7 @@ export default function InvoiceHistory({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="px-1.5 py-1 text-[11px] text-slate-600 hover:text-slate-900 cursor-pointer"
+                                className="px-1.5 py-1 text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                               >
                                 Cancel
                               </button>
@@ -435,7 +437,7 @@ export default function InvoiceHistory({
                               type="button"
                               onClick={() => setConfirmDeleteId(inv.id)}
                               aria-label={`Delete invoice ${inv.invoiceNumber}`}
-                              className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
+                              className="p-1 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -454,11 +456,11 @@ export default function InvoiceHistory({
       {/* Reprint Modal & Dedicated Print View */}
       {reprintInvoice && reprintCalculations && (
         <>
-          <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 no-print">
-            <div className="bg-white border border-slate-200 rounded-lg max-w-xl w-full max-h-[90vh] flex flex-col">
-              <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+          <div className="fixed inset-0 z-50 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+              <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                     Reprint Invoice ·{' '}
                     <span className="font-mono tabular-nums">
                       {reprintInvoice.invoiceNumber}
@@ -478,13 +480,13 @@ export default function InvoiceHistory({
                     type="button"
                     onClick={() => setReprintInvoice(null)}
                     aria-label="Close preview"
-                    className="p-1.5 text-slate-500 hover:text-slate-900 rounded cursor-pointer"
+                    className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               </div>
-              <div className="p-5 overflow-y-auto bg-slate-100">
+              <div className="p-5 overflow-y-auto bg-slate-100 dark:bg-slate-950">
                 <ReceiptPreview
                   profile={{
                     ...profile,

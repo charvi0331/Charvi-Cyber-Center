@@ -298,12 +298,12 @@ export default function ExpensesFinance({
       {/* Period Selector Bar */}
       <section className="surface-3d rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
             {viewAllMonths
               ? 'All-Time Finance & Expense Ledger'
               : `${formatMonthLabel(selectedMonth)} · Finance Summary`}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Track monthly rent, electricity, internet, CSC wallet top-ups, and net shop profit.
           </p>
         </div>
@@ -315,8 +315,8 @@ export default function ExpensesFinance({
               onClick={() => setViewAllMonths(false)}
               className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
                 !viewAllMonths
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Monthly View
@@ -326,8 +326,8 @@ export default function ExpensesFinance({
               onClick={() => setViewAllMonths(true)}
               className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
                 viewAllMonths
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               All Months
@@ -340,7 +340,7 @@ export default function ExpensesFinance({
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value || getCurrentMonthKey())}
               aria-label="Select month"
-              className="px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="px-3 py-1.5 text-xs font-mono tabular-nums text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
           )}
         </div>
@@ -349,52 +349,54 @@ export default function ExpensesFinance({
       {/* 4-Column Finance KPI Strip */}
       <section
         aria-label="Finance Summary"
-        className="surface-3d rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200"
+        className="surface-3d rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-700/80"
       >
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Billed Revenue</div>
-          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-950">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Billed Revenue</div>
+          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-950 dark:text-white">
             {formatINR(financeSummary.billedRevenue)}
           </div>
-          <div className="mt-1 text-[11px] font-mono tabular-nums text-slate-500">
+          <div className="mt-1 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
             {periodInvoices.length} {periodInvoices.length === 1 ? 'bill' : 'bills'}
           </div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Cash & UPI Collected
           </div>
-          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-blue-800">
+          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-blue-800 dark:text-blue-400">
             {formatINR(financeSummary.collectedRevenue)}
           </div>
-          <div className="mt-1 text-[11px] text-slate-500">
+          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
             Actual payments received
           </div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Total Expenses</div>
-          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-amber-700">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Expenses</div>
+          <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-amber-700 dark:text-amber-400">
             {formatINR(financeSummary.totalExpenses)}
           </div>
-          <div className="mt-1 text-[11px] text-slate-500">
+          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
             Shop & CSC operating costs
           </div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {financeSummary.netProfit >= 0 ? 'Net Profit' : 'Net Deficit'}
           </div>
           <div
             className={`mt-1.5 text-2xl font-bold font-mono tabular-nums ${
-              financeSummary.netProfit >= 0 ? 'text-emerald-700' : 'text-red-700'
+              financeSummary.netProfit >= 0
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-red-700 dark:text-red-400'
             }`}
           >
             {formatINR(financeSummary.netProfit)}
           </div>
-          <div className="mt-1 text-[11px] text-slate-500">
+          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
             Revenue minus expenses
           </div>
         </div>
@@ -405,10 +407,10 @@ export default function ExpensesFinance({
         <section className="xl:col-span-7 surface-3d rounded-xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                 {editingId ? 'Edit Expense Entry' : 'Add Monthly / Shop Expense'}
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Record bills, top-ups, and fixed monthly overheads.
               </p>
             </div>
@@ -416,7 +418,7 @@ export default function ExpensesFinance({
               <button
                 type="button"
                 onClick={resetForm}
-                className="btn-3d-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 rounded-md cursor-pointer"
+                className="btn-3d-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 rounded-md cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Cancel Edit</span>
@@ -436,7 +438,7 @@ export default function ExpensesFinance({
                     setCategory(preset.category);
                     setIsMonthlyFixed(preset.isMonthlyFixed);
                   }}
-                  className="btn-3d-key px-2.5 py-1 text-xs font-medium text-slate-700 rounded-md cursor-pointer"
+                  className="btn-3d-key px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 rounded-md cursor-pointer"
                 >
                   + {preset.title}
                 </button>
@@ -446,7 +448,7 @@ export default function ExpensesFinance({
 
           <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <div className="sm:col-span-6">
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                 Expense Particulars
               </label>
               <input
@@ -455,18 +457,18 @@ export default function ExpensesFinance({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Shop Rent December, JioFiber Bill"
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
             </div>
 
             <div className="sm:col-span-6">
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                 Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3 py-2 text-sm text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
               >
                 {EXPENSE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -477,7 +479,7 @@ export default function ExpensesFinance({
             </div>
 
             <div className="sm:col-span-4">
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                 Amount (₹)
               </label>
               <input
@@ -488,12 +490,12 @@ export default function ExpensesFinance({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3 py-2 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
             </div>
 
             <div className="sm:col-span-4">
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                 Expense Date
               </label>
               <input
@@ -501,12 +503,12 @@ export default function ExpensesFinance({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3 py-2 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
             </div>
 
             <div className="sm:col-span-4">
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                 Paid Via
               </label>
               <select
@@ -514,7 +516,7 @@ export default function ExpensesFinance({
                 onChange={(e) =>
                   setPaymentMode(e.target.value as ExpensePaymentMode)
                 }
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3 py-2 text-sm text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
               >
                 {EXPENSE_PAYMENT_MODES.map((m) => (
                   <option key={m} value={m}>
@@ -525,7 +527,7 @@ export default function ExpensesFinance({
             </div>
 
             <div className="sm:col-span-7">
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                 Bill / Receipt Ref (Optional)
               </label>
               <input
@@ -533,17 +535,17 @@ export default function ExpensesFinance({
                 value={referenceNote}
                 onChange={(e) => setReferenceNote(e.target.value)}
                 placeholder="UTR / Meter No / Vendor Bill #"
-                className="w-full px-3 py-2 text-sm font-mono bg-white border border-slate-300 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-full px-3 py-2 text-sm font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
             </div>
 
             <div className="sm:col-span-5 flex items-end justify-between gap-3">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 py-2 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 py-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isMonthlyFixed}
                   onChange={(e) => setIsMonthlyFixed(e.target.checked)}
-                  className="rounded border-slate-300 text-blue-700 focus:ring-blue-600"
+                  className="rounded border-slate-300 dark:border-slate-600 text-blue-700 focus:ring-blue-600"
                 />
                 <span>Monthly Fixed Bill</span>
               </label>
@@ -562,10 +564,10 @@ export default function ExpensesFinance({
         {/* Category Breakdown & Monthly Rollup */}
         <section className="xl:col-span-5 surface-3d rounded-xl p-5 space-y-5">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
               Expense by Category
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {viewAllMonths
                 ? 'Distribution across all recorded expenses'
                 : `Breakdown for ${formatMonthLabel(selectedMonth)}`}
@@ -573,7 +575,7 @@ export default function ExpensesFinance({
           </div>
 
           {categoryBreakdown.length === 0 ? (
-            <p className="text-xs text-slate-500 py-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 py-4">
               No expenses recorded for this period yet.
             </p>
           ) : (
@@ -581,16 +583,16 @@ export default function ExpensesFinance({
               {categoryBreakdown.map((item) => (
                 <div key={item.category}>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-medium text-slate-700">
+                    <span className="font-medium text-slate-700 dark:text-slate-300">
                       {item.category}
                     </span>
-                    <span className="font-mono tabular-nums font-semibold text-slate-900">
+                    <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-white">
                       {formatINR(item.total)}
                     </span>
                   </div>
                   <div className="h-2 w-full surface-3d-inset rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-blue-600 rounded-full"
+                      className="h-full bg-blue-600 dark:bg-blue-500 rounded-full"
                       style={{ width: `${item.percentOfMax}%` }}
                     />
                   </div>
@@ -600,21 +602,21 @@ export default function ExpensesFinance({
           )}
 
           {/* Month-by-Month Profit Table */}
-          <div className="pt-4 border-t border-slate-200">
-            <h4 className="text-xs font-semibold text-slate-700 mb-2">
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-700/80">
+            <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
               Month-by-Month Finance Overview
             </h4>
             <div className="overflow-x-auto max-h-48">
               <table className="w-full border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-left text-[11px] font-semibold text-slate-500">
+                  <tr className="border-b border-slate-200 dark:border-slate-700 text-left text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     <th className="py-1.5 pr-2">Month</th>
                     <th className="py-1.5 px-2 text-right">Revenue</th>
                     <th className="py-1.5 px-2 text-right">Expenses</th>
                     <th className="py-1.5 pl-2 text-right">Net</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {monthlyRollup.map((m) => (
                     <tr
                       key={m.monthKey}
@@ -622,20 +624,22 @@ export default function ExpensesFinance({
                         setSelectedMonth(m.monthKey);
                         setViewAllMonths(false);
                       }}
-                      className="hover:bg-slate-50 cursor-pointer"
+                      className="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"
                     >
-                      <td className="py-1.5 pr-2 font-medium text-slate-800 whitespace-nowrap">
+                      <td className="py-1.5 pr-2 font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
                         {formatMonthLabel(m.monthKey)}
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono tabular-nums text-slate-700">
+                      <td className="py-1.5 px-2 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
                         {formatINR(m.revenue)}
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono tabular-nums text-amber-700">
+                      <td className="py-1.5 px-2 text-right font-mono tabular-nums text-amber-700 dark:text-amber-400">
                         {formatINR(m.expenseTotal)}
                       </td>
                       <td
                         className={`py-1.5 pl-2 text-right font-mono tabular-nums font-semibold ${
-                          m.net >= 0 ? 'text-emerald-700' : 'text-red-700'
+                          m.net >= 0
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-red-700 dark:text-red-400'
                         }`}
                       >
                         {formatINR(m.net)}
@@ -651,15 +655,15 @@ export default function ExpensesFinance({
 
       {/* Expense Ledger Table */}
       <section className="surface-3d rounded-xl">
-        <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[220px] max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search expense title, category, or ref..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="w-full pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
           </div>
 
@@ -670,7 +674,7 @@ export default function ExpensesFinance({
                 setCategoryFilter(e.target.value as 'All' | ExpenseCategory)
               }
               aria-label="Filter expenses by category"
-              className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
+              className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
             >
               <option value="All">All Categories</option>
               {EXPENSE_CATEGORIES.map((c) => (
@@ -684,7 +688,7 @@ export default function ExpensesFinance({
               type="button"
               disabled={periodExpenses.length === 0}
               onClick={handleExportCsv}
-              className="btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 rounded-md disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0 cursor-pointer"
+              className="btn-3d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 rounded-md disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
@@ -694,10 +698,10 @@ export default function ExpensesFinance({
 
         {periodExpenses.length === 0 ? (
           <div className="py-12 px-6 text-center">
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               No expense entries for this period
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Use the form above or click a quick preset like Shop Rent or Electricity Bill to log your first expense.
             </p>
           </div>
@@ -705,7 +709,7 @@ export default function ExpensesFinance({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse min-w-[760px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-left text-xs font-semibold text-slate-600">
+                <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 text-left text-xs font-semibold text-slate-600 dark:text-slate-300">
                   <th className="py-2.5 px-4">Date</th>
                   <th className="py-2.5 px-3">Particulars</th>
                   <th className="py-2.5 px-3">Category</th>
@@ -714,34 +718,34 @@ export default function ExpensesFinance({
                   <th className="py-2.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                 {periodExpenses.map((exp) => (
-                  <tr key={exp.id} className="hover:bg-slate-50/80">
-                    <td className="py-2.5 px-4 font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                  <tr key={exp.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50">
+                    <td className="py-2.5 px-4 font-mono tabular-nums text-slate-600 dark:text-slate-400 whitespace-nowrap">
                       {formatShortDate(exp.date)}
                     </td>
                     <td className="py-2.5 px-3">
-                      <div className="font-semibold text-slate-900">
+                      <div className="font-semibold text-slate-900 dark:text-white">
                         {exp.title}
                         {exp.isMonthlyFixed && (
-                          <span className="ml-2 text-[11px] font-normal text-blue-700">
+                          <span className="ml-2 text-[11px] font-normal text-blue-700 dark:text-blue-400">
                             · Monthly Fixed
                           </span>
                         )}
                       </div>
                       {exp.referenceNote && (
-                        <div className="text-[11px] font-mono text-slate-500">
+                        <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                           Ref: {exp.referenceNote}
                         </div>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                       {exp.category}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                       {exp.paymentMode}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-950 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-950 dark:text-white whitespace-nowrap">
                       {formatINR(exp.amount)}
                     </td>
                     <td className="py-2.5 px-4 text-right whitespace-nowrap">
@@ -751,7 +755,7 @@ export default function ExpensesFinance({
                             type="button"
                             onClick={() => handleRepeatForCurrentMonth(exp)}
                             title="Log a fresh copy for today"
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-50 border border-blue-200 rounded cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 border border-blue-200 dark:border-blue-800/70 rounded cursor-pointer"
                           >
                             <CopyPlus className="w-3 h-3" />
                             <span>Log Again</span>
@@ -761,7 +765,7 @@ export default function ExpensesFinance({
                           type="button"
                           onClick={() => handleEditStart(exp)}
                           title="Edit Expense"
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 border border-slate-200 rounded cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded cursor-pointer"
                         >
                           <Pencil className="w-3 h-3" />
                           <span>Edit</span>
@@ -781,7 +785,7 @@ export default function ExpensesFinance({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-1.5 py-1 text-[11px] text-slate-600 hover:text-slate-900 cursor-pointer"
+                              className="px-1.5 py-1 text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -791,7 +795,7 @@ export default function ExpensesFinance({
                             type="button"
                             onClick={() => setConfirmDeleteId(exp.id)}
                             aria-label={`Delete ${exp.title}`}
-                            className="p-1 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                            className="p-1 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

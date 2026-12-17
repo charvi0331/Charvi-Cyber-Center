@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -13,6 +14,14 @@
     background-image: radial-gradient(at 20% 0%, #f8fafc 0px, transparent 55%),
       radial-gradient(at 85% 10%, #dbeafe 0px, transparent 45%);
     color: #0f172a;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .dark body {
+    background-color: #090e1a;
+    background-image: radial-gradient(at 20% 0%, #131c31 0px, transparent 55%),
+      radial-gradient(at 85% 10%, #172554 0px, transparent 45%);
+    color: #f1f5f9;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -35,12 +44,30 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
+.dark .surface-3d {
+  background: linear-gradient(180deg, #162033 0%, #0f172a 100%);
+  border: 1px solid #293548;
+  border-bottom: 3px solid #090d16;
+  box-shadow:
+    0 16px 32px -12px rgba(0, 0, 0, 0.55),
+    0 4px 12px -4px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
 .surface-3d-inset {
   background: #eff3f8;
   border: 1px solid #cfd8e3;
   box-shadow:
     inset 0 2px 5px rgba(15, 23, 42, 0.07),
     inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.dark .surface-3d-inset {
+  background: #0b1220;
+  border: 1px solid #243044;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .btn-3d-key {
@@ -55,6 +82,15 @@
     border-color 120ms ease;
 }
 
+.dark .btn-3d-key {
+  background: linear-gradient(180deg, #1e293b 0%, #151e2e 100%);
+  border: 1px solid #334155;
+  border-bottom: 3px solid #090d16;
+  box-shadow:
+    0 4px 8px -2px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
 .btn-3d-key:hover:not(:disabled) {
   background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
   border-color: #93c5fd;
@@ -63,6 +99,15 @@
   box-shadow:
     0 6px 12px -3px rgba(37, 99, 235, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.dark .btn-3d-key:hover:not(:disabled) {
+  background: linear-gradient(180deg, #243247 0%, #1a2538 100%);
+  border-color: #3b82f6;
+  border-bottom-color: #1d4ed8;
+  box-shadow:
+    0 6px 14px -3px rgba(37, 99, 235, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .btn-3d-key:active:not(:disabled) {
@@ -107,9 +152,22 @@
     box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.dark .btn-3d-secondary {
+  background: linear-gradient(180deg, #1e293b 0%, #162032 100%);
+  border: 1px solid #334155;
+  border-bottom: 3px solid #090d16;
+  box-shadow:
+    0 3px 8px -2px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
 .btn-3d-secondary:hover:not(:disabled) {
   transform: translateY(-1px);
   background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.dark .btn-3d-secondary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #273549 0%, #1c283d 100%);
 }
 
 .btn-3d-secondary:active:not(:disabled) {
@@ -122,6 +180,13 @@
     0 20px 38px -14px rgba(15, 23, 42, 0.22),
     0 6px 14px -4px rgba(15, 23, 42, 0.1),
     0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+.dark .receipt-3d-sheet {
+  box-shadow:
+    0 24px 48px -12px rgba(0, 0, 0, 0.65),
+    0 8px 20px -4px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 /* Print Stylesheet: Only print the dedicated receipt sheet cleanly */

@@ -125,6 +125,8 @@ export interface CashUpiAdjustment {
   createdAt: string;
 }
 
+export type ThemeMode = 'light' | 'dark' | 'system';
+
 export type AppView =
   | 'billing'
   | 'history'

@@ -8,6 +8,7 @@ import {
   InvoiceItem,
   SavedInvoice,
   ShopProfile,
+  ThemeMode,
 } from '../types/billing';
 
 const STORAGE_KEYS = {
@@ -18,6 +19,7 @@ const STORAGE_KEYS = {
   EXPENSES: 'charvi_csc_expenses_v1',
   CASH_UPI_ADJUSTMENTS: 'charvi_csc_cash_upi_adj_v1',
   OPENING_CASH: 'charvi_csc_opening_cash_v1',
+  THEME_MODE: 'charvi_csc_theme_mode_v1',
 } as const;
 
 export const BILL_COLOR_THEMES: Record<
@@ -335,6 +337,24 @@ export function saveOpeningCash(amount: number): void {
       STORAGE_KEYS.OPENING_CASH,
       String(Math.max(0, Number(amount) || 0))
     );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadThemeMode(): ThemeMode {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.THEME_MODE);
+    if (raw === 'light' || raw === 'dark' || raw === 'system') return raw;
+    return 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+export function saveThemeMode(mode: ThemeMode): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.THEME_MODE, mode);
   } catch {
     // Ignore storage quota errors
   }

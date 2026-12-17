@@ -4,9 +4,12 @@ import {
   FilePlus2,
   History,
   Menu,
+  Monitor,
+  Moon,
   ReceiptText,
   Settings,
   SlidersHorizontal,
+  Sun,
   Wallet,
   X,
 } from 'lucide-react';
@@ -27,6 +30,7 @@ import {
   PrintFormat,
   SavedInvoice,
   ShopProfile,
+  ThemeMode,
 } from './types/billing';
 import {
   calculateInvoiceTotals,
@@ -41,12 +45,14 @@ import {
   loadOpeningCash,
   loadServices,
   loadShopProfile,
+  loadThemeMode,
   saveCashUpiAdjustments,
   saveExpenses,
   saveInvoices,
   saveOpeningCash,
   saveServices,
   saveShopProfile,
+  saveThemeMode,
 } from './utils/billingStorage';
 
 const VIEW_LABELS: Record<AppView, string> = {
@@ -71,6 +77,7 @@ export default function App() {
     loadCashUpiAdjustments()
   );
   const [openingCash, setOpeningCash] = useState<number>(() => loadOpeningCash());
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => loadThemeMode());
 
   // Active invoice draft state
   const [editingInvoiceId, setEditingInvoiceId] = useState<string | null>(null);
@@ -98,6 +105,23 @@ export default function App() {
     () => loadShopProfile().printFormat
   );
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+
+  // Sync theme mode to document root and localStorage
+  useEffect(() => {
+    saveThemeMode(themeMode);
+    const root = document.documentElement;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const applyTheme = () => {
+      const shouldBeDark =
+        themeMode === 'dark' || (themeMode === 'system' && media.matches);
+      root.classList.toggle('dark', shouldBeDark);
+    };
+
+    applyTheme();
+    media.addEventListener('change', applyTheme);
+    return () => media.removeEventListener('change', applyTheme);
+  }, [themeMode]);
 
   // Persist shop profile, services, invoices, and expenses automatically
   useEffect(() => {
@@ -401,7 +425,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex text-slate-900">
+    <div className="min-h-screen flex text-slate-900 dark:text-slate-100">
       {/* Desktop Left Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 bg-gradient-to-b from-slate-900 to-slate-950 text-slate-100 border-r border-slate-800 shadow-[4px_0_24px_-8px_rgba(15,23,42,0.35)] no-print">
         <div className="h-14 px-5 flex items-center border-b border-slate-800/90">
@@ -443,6 +467,41 @@ export default function App() {
           })}
         </nav>
 
+        {/* Compact Theme Switcher */}
+        <div className="px-3 pb-1">
+          <div
+            role="group"
+            aria-label="Theme mode"
+            className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-950/75 border border-slate-800"
+          >
+            {(
+              [
+                { id: 'light', label: 'Light', icon: Sun },
+                { id: 'dark', label: 'Dark', icon: Moon },
+                { id: 'system', label: 'Auto', icon: Monitor },
+              ] as const
+            ).map((opt) => {
+              const Icon = opt.icon;
+              const active = themeMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setThemeMode(opt.id)}
+                  className={`flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-slate-800 text-white border border-slate-700 shadow-xs'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Icon className="w-3 h-3 shrink-0" />
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <button
           type="button"
           onClick={() => handleSelectNav('monitor')}
@@ -463,7 +522,7 @@ export default function App() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden flex no-print">
           <div
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/50 dark:bg-slate-950/75 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
           <aside className="relative z-50 w-64 bg-gradient-to-b from-slate-900 to-slate-950 text-slate-100 h-full border-r border-slate-800 flex flex-col">
@@ -508,6 +567,39 @@ export default function App() {
                 );
               })}
             </nav>
+            <div className="p-3 border-t border-slate-800">
+              <div
+                role="group"
+                aria-label="Theme mode"
+                className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-950/75 border border-slate-800"
+              >
+                {(
+                  [
+                    { id: 'light', label: 'Light', icon: Sun },
+                    { id: 'dark', label: 'Dark', icon: Moon },
+                    { id: 'system', label: 'Auto', icon: Monitor },
+                  ] as const
+                ).map((opt) => {
+                  const Icon = opt.icon;
+                  const active = themeMode === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setThemeMode(opt.id)}
+                      className={`flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-slate-800 text-white border border-slate-700 shadow-xs'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Icon className="w-3 h-3 shrink-0" />
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </aside>
         </div>
       )}
@@ -515,24 +607,24 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Header Bar */}
-        <header className="h-14 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-xs px-4 sm:px-6 flex items-center justify-between gap-4 no-print">
+        <header className="h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/90 dark:border-slate-800 shadow-xs px-4 sm:px-6 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-1.5 text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-100 cursor-pointer"
+              className="lg:hidden p-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="text-slate-500 hidden sm:inline whitespace-nowrap">
+              <span className="text-slate-500 dark:text-slate-400 hidden sm:inline whitespace-nowrap">
                 {profile.shopName || 'Charvi Cyber Centre'}
               </span>
-              <span className="text-slate-300 hidden sm:inline" aria-hidden="true">
+              <span className="text-slate-300 dark:text-slate-700 hidden sm:inline" aria-hidden="true">
                 /
               </span>
-              <h1 className="font-display font-semibold text-slate-900 truncate">
+              <h1 className="font-display font-semibold text-slate-900 dark:text-white truncate">
                 {VIEW_LABELS[activeView]}
               </h1>
             </div>
@@ -642,7 +734,12 @@ export default function App() {
           )}
 
           {activeView === 'settings' && (
-            <SettingsView profile={profile} onChange={setProfile} />
+            <SettingsView
+              profile={profile}
+              onChange={setProfile}
+              themeMode={themeMode}
+              onThemeModeChange={setThemeMode}
+            />
           )}
         </main>
       </div>
