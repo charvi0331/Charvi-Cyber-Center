@@ -1,0 +1,440 @@
+import {
+  BillColorTheme,
+  CatalogService,
+  DiscountType,
+  ExpenseEntry,
+  InvoiceCalculations,
+  InvoiceItem,
+  SavedInvoice,
+  ShopProfile,
+} from '../types/billing';
+
+const STORAGE_KEYS = {
+  SHOP_PROFILE: 'charvi_csc_shop_profile_v1',
+  SERVICES: 'charvi_csc_services_v1',
+  INVOICES: 'charvi_csc_invoices_v1',
+  INVOICE_SEQ: 'charvi_csc_invoice_seq_v1',
+  EXPENSES: 'charvi_csc_expenses_v1',
+} as const;
+
+export const BILL_COLOR_THEMES: Record<
+  BillColorTheme,
+  {
+    label: string;
+    swatch: string;
+    accentHex: string;
+    softBgHex: string;
+    borderHex: string;
+    titleClass: string;
+    headerBgClass: string;
+    headerTextClass: string;
+    borderClass: string;
+    accentTextClass: string;
+    totalBgClass: string;
+  }
+> = {
+  slate: {
+    label: 'Classic Slate',
+    swatch: '#0f172a',
+    accentHex: '#0f172a',
+    softBgHex: '#f8fafc',
+    borderHex: '#cbd5e1',
+    titleClass: 'text-slate-950',
+    headerBgClass: 'bg-slate-100',
+    headerTextClass: 'text-slate-700',
+    borderClass: 'border-slate-300',
+    accentTextClass: 'text-slate-900',
+    totalBgClass: 'bg-slate-100',
+  },
+  blue: {
+    label: 'Royal Blue',
+    swatch: '#1d4ed8',
+    accentHex: '#1d4ed8',
+    softBgHex: '#eff6ff',
+    borderHex: '#93c5fd',
+    titleClass: 'text-blue-800',
+    headerBgClass: 'bg-blue-50',
+    headerTextClass: 'text-blue-900',
+    borderClass: 'border-blue-300',
+    accentTextClass: 'text-blue-800',
+    totalBgClass: 'bg-blue-50',
+  },
+  emerald: {
+    label: 'Emerald Seva',
+    swatch: '#047857',
+    accentHex: '#047857',
+    softBgHex: '#ecfdf5',
+    borderHex: '#6ee7b7',
+    titleClass: 'text-emerald-800',
+    headerBgClass: 'bg-emerald-50',
+    headerTextClass: 'text-emerald-900',
+    borderClass: 'border-emerald-300',
+    accentTextClass: 'text-emerald-800',
+    totalBgClass: 'bg-emerald-50',
+  },
+  maroon: {
+    label: 'Bill Maroon',
+    swatch: '#9f1239',
+    accentHex: '#9f1239',
+    softBgHex: '#fff1f2',
+    borderHex: '#fda4af',
+    titleClass: 'text-rose-900',
+    headerBgClass: 'bg-rose-50',
+    headerTextClass: 'text-rose-950',
+    borderClass: 'border-rose-300',
+    accentTextClass: 'text-rose-900',
+    totalBgClass: 'bg-rose-50',
+  },
+  amber: {
+    label: 'Saffron Gold',
+    swatch: '#b45309',
+    accentHex: '#b45309',
+    softBgHex: '#fffbeb',
+    borderHex: '#fcd34d',
+    titleClass: 'text-amber-800',
+    headerBgClass: 'bg-amber-50',
+    headerTextClass: 'text-amber-950',
+    borderClass: 'border-amber-300',
+    accentTextClass: 'text-amber-800',
+    totalBgClass: 'bg-amber-50',
+  },
+  indigo: {
+    label: 'Deep Indigo',
+    swatch: '#4338ca',
+    accentHex: '#4338ca',
+    softBgHex: '#eef2ff',
+    borderHex: '#a5b4fc',
+    titleClass: 'text-indigo-800',
+    headerBgClass: 'bg-indigo-50',
+    headerTextClass: 'text-indigo-950',
+    borderClass: 'border-indigo-300',
+    accentTextClass: 'text-indigo-800',
+    totalBgClass: 'bg-indigo-50',
+  },
+};
+
+export const DEFAULT_SHOP_PROFILE: ShopProfile = {
+  shopName: 'Charvi Cyber Centre',
+  subtitle: 'CSC Kendra & Digital Seva Point',
+  address: 'Main Market Road, Near Tehsil Office',
+  phone: '+91 98765 43210',
+  regNumber: 'CSC-ID: 124578900012',
+  gstNumber: '',
+  defaultGstPercent: 0,
+  upiId: '',
+  upiPayeeName: 'Charvi Cyber Centre',
+  showUpiQrOnReceipt: true,
+  printFormat: 'standard',
+  billColor: 'blue',
+  invoicePrefix: 'CCC',
+  footerNote:
+    'Thank you for visiting Charvi Cyber Centre. Keep this receipt for application reference.',
+};
+
+export const DEFAULT_SERVICES: CatalogService[] = [
+  {
+    id: 'srv-print-bw',
+    name: 'Printout B&W',
+    defaultRate: 5,
+    category: 'Printing & Copy',
+    unit: 'page',
+  },
+  {
+    id: 'srv-print-color',
+    name: 'Printout Color',
+    defaultRate: 15,
+    category: 'Printing & Copy',
+    unit: 'page',
+  },
+  {
+    id: 'srv-xerox',
+    name: 'Xerox / Photocopy',
+    defaultRate: 2,
+    category: 'Printing & Copy',
+    unit: 'page',
+  },
+  {
+    id: 'srv-lamination',
+    name: 'Laminating',
+    defaultRate: 30,
+    category: 'Printing & Copy',
+    unit: 'doc',
+  },
+  {
+    id: 'srv-scanning',
+    name: 'Scanning',
+    defaultRate: 10,
+    category: 'Printing & Copy',
+    unit: 'page',
+  },
+  {
+    id: 'srv-ration-card',
+    name: 'Ration Card',
+    defaultRate: 100,
+    category: 'CSC & Gov Services',
+    unit: 'app',
+  },
+  {
+    id: 'srv-pan-card',
+    name: 'PAN Card',
+    defaultRate: 200,
+    category: 'CSC & Gov Services',
+    unit: 'app',
+  },
+  {
+    id: 'srv-aadhaar-update',
+    name: 'Aadhaar Update',
+    defaultRate: 50,
+    category: 'CSC & Gov Services',
+    unit: 'service',
+  },
+  {
+    id: 'srv-online-form',
+    name: 'Online Form Filling',
+    defaultRate: 100,
+    category: 'CSC & Gov Services',
+    unit: 'form',
+  },
+  {
+    id: 'srv-passport-photo',
+    name: 'Passport Photos',
+    defaultRate: 50,
+    category: 'Photo & Cyber',
+    unit: 'set',
+  },
+  {
+    id: 'srv-internet-browsing',
+    name: 'Internet Browsing',
+    defaultRate: 30,
+    category: 'Photo & Cyber',
+    unit: 'hour',
+  },
+];
+
+export function loadShopProfile(): ShopProfile {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.SHOP_PROFILE);
+    if (!raw) return DEFAULT_SHOP_PROFILE;
+    return { ...DEFAULT_SHOP_PROFILE, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_SHOP_PROFILE;
+  }
+}
+
+export function saveShopProfile(profile: ShopProfile): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.SHOP_PROFILE, JSON.stringify(profile));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadServices(): CatalogService[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.SERVICES);
+    if (!raw) return DEFAULT_SERVICES;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    return DEFAULT_SERVICES;
+  } catch {
+    return DEFAULT_SERVICES;
+  }
+}
+
+export function saveServices(services: CatalogService[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadInvoices(): SavedInvoice[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.INVOICES);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((inv) => ({
+      ...inv,
+      referenceNumber: inv.referenceNumber ?? '',
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export function saveInvoices(invoices: SavedInvoice[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.INVOICES, JSON.stringify(invoices));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadExpenses(): ExpenseEntry[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.EXPENSES);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((exp) => ({
+      ...exp,
+      referenceNote: exp.referenceNote ?? '',
+      isMonthlyFixed: Boolean(exp.isMonthlyFixed),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export function saveExpenses(expenses: ExpenseEntry[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expenses));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function getNextInvoiceNumber(prefix: string): string {
+  const cleanPrefix = (prefix || 'CCC').trim().toUpperCase() || 'CCC';
+  const year = new Date().getFullYear();
+  let nextSeq = 1;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.INVOICE_SEQ);
+    if (raw) {
+      const num = parseInt(raw, 10);
+      if (!Number.isNaN(num) && num >= 1) nextSeq = num;
+    }
+  } catch {
+    // fallback
+  }
+  return `${cleanPrefix}-${year}-${String(nextSeq).padStart(4, '0')}`;
+}
+
+export function incrementInvoiceSequence(): void {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.INVOICE_SEQ);
+    const current = raw ? parseInt(raw, 10) : 1;
+    const next = Number.isNaN(current) ? 2 : current + 1;
+    localStorage.setItem(STORAGE_KEYS.INVOICE_SEQ, String(next));
+  } catch {
+    // ignore
+  }
+}
+
+export function calculateInvoiceTotals(
+  items: InvoiceItem[],
+  discountType: DiscountType,
+  discountValue: number,
+  gstEnabled: boolean,
+  gstPercent: number,
+  amountPaid: number
+): InvoiceCalculations {
+  const subtotal = roundCurrency(
+    items.reduce((sum, item) => {
+      const qty = Math.max(0, Number(item.qty) || 0);
+      const rate = Math.max(0, Number(item.rate) || 0);
+      return sum + qty * rate;
+    }, 0)
+  );
+
+  const rawDiscountVal = Math.max(0, Number(discountValue) || 0);
+  let discountAmount = 0;
+  if (discountType === 'percent') {
+    const pct = Math.min(100, rawDiscountVal);
+    discountAmount = roundCurrency((subtotal * pct) / 100);
+  } else {
+    discountAmount = roundCurrency(Math.min(subtotal, rawDiscountVal));
+  }
+
+  const taxableAmount = roundCurrency(Math.max(0, subtotal - discountAmount));
+  const effectiveGstPct = gstEnabled ? Math.max(0, Math.min(100, Number(gstPercent) || 0)) : 0;
+  const gstAmount = roundCurrency((taxableAmount * effectiveGstPct) / 100);
+  const grandTotal = roundCurrency(taxableAmount + gstAmount);
+
+  const paid = Math.max(0, Number(amountPaid) || 0);
+  const balanceDue = roundCurrency(Math.max(0, grandTotal - paid));
+
+  let paymentStatus: 'Paid' | 'Partial' | 'Unpaid' = 'Paid';
+  if (grandTotal === 0) {
+    paymentStatus = 'Paid';
+  } else if (balanceDue <= 0.01) {
+    paymentStatus = 'Paid';
+  } else if (paid > 0) {
+    paymentStatus = 'Partial';
+  } else {
+    paymentStatus = 'Unpaid';
+  }
+
+  return {
+    subtotal,
+    discountAmount,
+    taxableAmount,
+    gstAmount,
+    grandTotal,
+    balanceDue,
+    paymentStatus,
+  };
+}
+
+export function roundCurrency(val: number): number {
+  return Math.round((val + Number.EPSILON) * 100) / 100;
+}
+
+export function formatINR(amount: number): string {
+  const num = Number(amount) || 0;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num);
+}
+
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(d);
+}
+
+export function isTodayIso(iso: string): boolean {
+  const d = new Date(iso);
+  const now = new Date();
+  return (
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate()
+  );
+}
+
+export function buildUpiUri(
+  upiId: string,
+  payeeName: string,
+  amount: number,
+  invoiceNumber: string
+): string {
+  const cleanUpi = upiId.trim();
+  if (!cleanUpi) return '';
+  const params = new URLSearchParams({
+    pa: cleanUpi,
+    pn: (payeeName || 'Charvi Cyber Centre').trim(),
+    cu: 'INR',
+    tn: `Bill ${invoiceNumber}`,
+  });
+  if (amount > 0) {
+    params.set('am', amount.toFixed(2));
+  }
+  return `upi://pay?${params.toString()}`;
+}
+
+export function createId(prefix = 'id'): string {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
