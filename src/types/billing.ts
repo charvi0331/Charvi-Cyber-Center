@@ -217,9 +217,37 @@ export interface WorkItem {
   completedAt?: string;
 }
 
+export interface CustomerContact {
+  id: string;
+  name: string;
+  phone: string;
+  altPhone: string;
+  address: string;
+  notes: string;
+  createdAt: string;
+}
+
+export type ReminderStatus = 'active' | 'done';
+
+export interface CustomerReminder {
+  id: string;
+  customerId?: string;
+  customerName: string;
+  customerPhone: string;
+  workItemId?: string;
+  title: string;
+  remindDate: string; // YYYY-MM-DD
+  remindTime: string; // HH:mm
+  soundEnabled: boolean;
+  status: ReminderStatus;
+  snoozedUntil?: string;
+  createdAt: string;
+}
+
 export type AppView =
   | 'billing'
   | 'work'
+  | 'customers'
   | 'history'
   | 'monitor'
   | 'expenses'

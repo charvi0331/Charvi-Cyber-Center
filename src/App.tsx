@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlarmClock,
   ArrowLeftRight,
   ClipboardList,
+  Contact,
   FilePlus2,
   History,
   Menu,
@@ -12,11 +14,13 @@ import {
   SlidersHorizontal,
   Sun,
   Users,
+  Volume2,
   Wallet,
   X,
 } from 'lucide-react';
 import BillingCounter from './components/BillingCounter';
 import CashUpiMonitor from './components/CashUpiMonitor';
+import CustomerContacts from './components/CustomerContacts';
 import ExpensesFinance from './components/ExpensesFinance';
 import InvoiceHistory from './components/InvoiceHistory';
 import ServiceCatalogManager from './components/ServiceCatalogManager';
@@ -28,6 +32,8 @@ import {
   AttendanceMap,
   CashUpiAdjustment,
   CatalogService,
+  CustomerContact,
+  CustomerReminder,
   DiscountType,
   ExpenseEntry,
   InvoiceItem,
@@ -46,23 +52,29 @@ import {
   formatINR,
   getNextInvoiceNumber,
   incrementInvoiceSequence,
+  isReminderDue,
   isTodayIso,
   loadAttendance,
   loadCashUpiAdjustments,
+  loadCustomers,
   loadExpenses,
   loadInvoices,
   loadOpeningCash,
+  loadReminders,
   loadSalarySlips,
   loadServices,
   loadShopProfile,
   loadThemeMode,
   loadWorkItems,
   loadWorkers,
+  playReminderAlarmSound,
   saveAttendance,
   saveCashUpiAdjustments,
+  saveCustomers,
   saveExpenses,
   saveInvoices,
   saveOpeningCash,
+  saveReminders,
   saveSalarySlips,
   saveServices,
   saveShopProfile,
@@ -74,6 +86,7 @@ import {
 const VIEW_LABELS: Record<AppView, string> = {
   billing: 'Billing Counter',
   work: 'Pending & Completed Work',
+  customers: 'Customers & Reminder Alarms',
   history: 'Saved Invoices',
   monitor: 'UPI & Cash Monitor',
   expenses: 'Expenses & Finance',
@@ -101,6 +114,10 @@ export default function App() {
     loadSalarySlips()
   );
   const [workItems, setWorkItems] = useState<WorkItem[]>(() => loadWorkItems());
+  const [customers, setCustomers] = useState<CustomerContact[]>(() => loadCustomers());
+  const [reminders, setReminders] = useState<CustomerReminder[]>(() => loadReminders());
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const lastChimedRef = useRef<Record<string, number>>({});
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => loadThemeMode());
 
   // Active invoice draft state
@@ -187,6 +204,22 @@ export default function App() {
   useEffect(() => {
     saveWorkItems(workItems);
   }, [workItems]);
+
+  useEffect(() => {
+    saveCustomers(customers);
+  }, [customers]);
+
+  useEffect(() => {
+    saveReminders(reminders);
+  }, [reminders]);
+
+  // Live 10-second clock tick for customer reminder alarms
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setNowTick(Date.now());
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Recalculate totals live
   const calculations = useMemo(() => {
@@ -449,9 +482,95 @@ export default function App() {
     setSaveFeedback(`Drafted bill from "${work.title}"`);
   };
 
+  const handleCreateBillForCustomer = (
+    name: string,
+    phone: string,
+    work?: WorkItem
+  ) => {
+    handleResetBill();
+    setCustomerName(name);
+    setCustomerPhone(phone);
+    if (work) {
+      setReferenceNumber(work.referenceNumber);
+      setNotes(work.notes);
+      setItems([
+        {
+          id: createId('item'),
+          description: work.title,
+          qty: 1,
+          rate: work.quotedAmount > 0 ? work.quotedAmount : 0,
+        },
+      ]);
+      setSaveFeedback(`Drafted bill from "${work.title}"`);
+    } else {
+      setSaveFeedback(`Started bill for ${name}`);
+    }
+    setActiveView('billing');
+  };
+
+  const dueReminders = useMemo(() => {
+    const now = new Date(nowTick);
+    return reminders.filter((r) => isReminderDue(r, now));
+  }, [reminders, nowTick]);
+
+  // Trigger alarm sound & optional notification when a reminder becomes due
+  useEffect(() => {
+    if (dueReminders.length === 0) return;
+    const now = Date.now();
+    let shouldPlay = false;
+
+    for (const rem of dueReminders) {
+      const last = lastChimedRef.current[rem.id] || 0;
+      if (now - last > 5 * 60 * 1000) {
+        lastChimedRef.current[rem.id] = now;
+        if (rem.soundEnabled) shouldPlay = true;
+
+        if (
+          typeof window !== 'undefined' &&
+          'Notification' in window &&
+          Notification.permission === 'granted'
+        ) {
+          try {
+            new Notification(`Reminder: ${rem.customerName}`, {
+              body: `${rem.title}${rem.customerPhone ? ` · ${rem.customerPhone}` : ''}`,
+            });
+          } catch {
+            // Ignore restricted notification contexts
+          }
+        }
+      }
+    }
+
+    if (shouldPlay) {
+      playReminderAlarmSound();
+    }
+  }, [dueReminders]);
+
+  const handleGlobalSnoozeReminder = (id: string, minutes: number) => {
+    const snoozeIso = new Date(Date.now() + minutes * 60 * 1000).toISOString();
+    setReminders((prev) =>
+      prev.map((r) =>
+        r.id === id ? { ...r, status: 'active', snoozedUntil: snoozeIso } : r
+      )
+    );
+  };
+
+  const handleGlobalDoneReminder = (id: string) => {
+    setReminders((prev) =>
+      prev.map((r) =>
+        r.id === id ? { ...r, status: 'done', snoozedUntil: undefined } : r
+      )
+    );
+  };
+
   const pendingWorkCount = useMemo(
     () => workItems.filter((item) => item.status === 'pending').length,
     [workItems]
+  );
+
+  const activeRemindersCount = useMemo(
+    () => reminders.filter((r) => r.status === 'active').length,
+    [reminders]
   );
 
   const navItems: Array<{
@@ -466,6 +585,12 @@ export default function App() {
       label: 'Pending & Done Work',
       icon: ClipboardList,
       count: pendingWorkCount,
+    },
+    {
+      id: 'customers',
+      label: 'Customers & Alarms',
+      icon: Contact,
+      count: dueReminders.length > 0 ? dueReminders.length : activeRemindersCount,
     },
     {
       id: 'history',
@@ -720,6 +845,82 @@ export default function App() {
           </div>
         </header>
 
+        {/* Global Ringing Reminder Alarm Banner */}
+        {dueReminders.length > 0 && (
+          <div
+            role="alert"
+            className="bg-amber-50 dark:bg-amber-950/75 border-b border-amber-300 dark:border-amber-800 px-4 sm:px-6 py-3 no-print"
+          >
+            <div className="space-y-2">
+              {dueReminders.slice(0, 3).map((rem) => (
+                <div
+                  key={rem.id}
+                  className="flex flex-wrap items-center justify-between gap-3 text-xs"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <AlarmClock className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                    <div className="min-w-0">
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        Reminder Alarm: {rem.customerName}
+                      </span>
+                      {rem.customerPhone && (
+                        <span className="font-mono tabular-nums text-slate-600 dark:text-slate-300 ml-1.5">
+                          ({rem.customerPhone})
+                        </span>
+                      )}
+                      <span className="text-slate-700 dark:text-slate-200 ml-2">
+                        — {rem.title}
+                      </span>
+                      <span className="font-mono tabular-nums text-amber-800 dark:text-amber-300 ml-2">
+                        [{rem.remindDate} {rem.remindTime}]
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => playReminderAlarmSound()}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                    >
+                      <Volume2 className="w-3 h-3" />
+                      <span>Ring</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleGlobalSnoozeReminder(rem.id, 10)}
+                      className="px-2.5 py-1 font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                    >
+                      Snooze 10m
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleGlobalSnoozeReminder(rem.id, 60)}
+                      className="px-2.5 py-1 font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                    >
+                      Snooze 1h
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleGlobalDoneReminder(rem.id)}
+                      className="px-2.5 py-1 font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded cursor-pointer whitespace-nowrap"
+                    >
+                      Mark Done
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveView('customers')}
+                      className="px-2.5 py-1 font-medium text-blue-700 dark:text-blue-300 hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      Open Contacts
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Workspace Viewport */}
         <main className="flex-1 p-4 sm:p-6">
           {activeView === 'billing' && (
@@ -774,6 +975,24 @@ export default function App() {
               services={services}
               workers={workers}
               onCreateBillFromWork={handleCreateBillFromWork}
+            />
+          )}
+
+          {activeView === 'customers' && (
+            <CustomerContacts
+              customers={customers}
+              onCustomersChange={setCustomers}
+              reminders={reminders}
+              onRemindersChange={setReminders}
+              workItems={workItems}
+              onWorkItemsChange={setWorkItems}
+              invoices={invoices}
+              services={services}
+              onCreateBillForCustomer={handleCreateBillForCustomer}
+              onPlayTestAlarm={() => {
+                playReminderAlarmSound();
+              }}
+              nowTick={nowTick}
             />
           )}
 

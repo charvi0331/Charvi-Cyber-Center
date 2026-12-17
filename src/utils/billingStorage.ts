@@ -4,6 +4,8 @@ import {
   CashUpiAdjustment,
   CatalogService,
   ComputedSalaryBreakdown,
+  CustomerContact,
+  CustomerReminder,
   DiscountType,
   ExpenseEntry,
   InvoiceCalculations,
@@ -29,6 +31,8 @@ const STORAGE_KEYS = {
   ATTENDANCE: 'charvi_csc_attendance_v1',
   SALARY_SLIPS: 'charvi_csc_salary_slips_v1',
   WORK_ITEMS: 'charvi_csc_work_items_v1',
+  CUSTOMERS: 'charvi_csc_customers_v1',
+  REMINDERS: 'charvi_csc_reminders_v1',
 } as const;
 
 export const BILL_COLOR_THEMES: Record<
@@ -445,6 +449,44 @@ export function saveWorkItems(items: WorkItem[]): void {
   }
 }
 
+export function loadCustomers(): CustomerContact[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.CUSTOMERS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomers(customers: CustomerContact[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(customers));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadReminders(): CustomerReminder[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.REMINDERS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveReminders(reminders: CustomerReminder[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.REMINDERS, JSON.stringify(reminders));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export function getDaysInMonth(monthKey: string): number {
   const [yStr, mStr] = monthKey.split('-');
   const year = Number(yStr);
@@ -688,4 +730,61 @@ export function buildUpiUri(
 
 export function createId(prefix = 'id'): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+export function normalizePhoneKey(phone: string): string {
+  const digits = (phone || '').replace(/\D/g, '');
+  if (digits.length >= 10) return digits.slice(-10);
+  return digits;
+}
+
+export function isReminderDue(reminder: CustomerReminder, now = new Date()): boolean {
+  if (reminder.status !== 'active') return false;
+  if (reminder.snoozedUntil) {
+    const snoozeTarget = new Date(reminder.snoozedUntil);
+    if (!Number.isNaN(snoozeTarget.getTime())) {
+      return snoozeTarget.getTime() <= now.getTime();
+    }
+  }
+  if (!reminder.remindDate) return false;
+  const timePart = reminder.remindTime || '09:00';
+  const scheduled = new Date(`${reminder.remindDate}T${timePart}:00`);
+  if (Number.isNaN(scheduled.getTime())) return false;
+  return scheduled.getTime() <= now.getTime();
+}
+
+export function playReminderAlarmSound(): boolean {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return false;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    const notes = [880, 1174.66, 880, 1318.51];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+
+      gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.18 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.16);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.18);
+      osc.stop(now + idx * 0.18 + 0.17);
+    });
+
+    window.setTimeout(() => {
+      ctx.close().catch(() => undefined);
+    }, 1200);
+    return true;
+  } catch {
+    return false;
+  }
 }
