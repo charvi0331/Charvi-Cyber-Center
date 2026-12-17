@@ -127,10 +127,102 @@ export interface CashUpiAdjustment {
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export type AttendanceStatus =
+  | 'present'
+  | 'half'
+  | 'absent'
+  | 'paid_leave'
+  | 'holiday';
+
+export interface WorkerProfile {
+  id: string;
+  employeeCode: string;
+  name: string;
+  role: string;
+  phone: string;
+  joiningDate: string; // YYYY-MM-DD
+  monthlySalary: number;
+  standardWorkingDays: number; // e.g., 26 or 30
+  overtimeHourlyRate: number;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface AttendanceEntry {
+  status: AttendanceStatus;
+  overtimeHours: number;
+  note?: string;
+}
+
+// Keyed by `${workerId}|${YYYY-MM-DD}`
+export type AttendanceMap = Record<string, AttendanceEntry>;
+
+export interface SalarySlipRecord {
+  id: string;
+  workerId: string;
+  monthKey: string; // YYYY-MM
+  slipNumber: string;
+  bonus: number;
+  advanceDeduction: number;
+  otherDeduction: number;
+  paymentMode: ExpensePaymentMode;
+  paymentStatus: 'Paid' | 'Unpaid';
+  paidDate: string; // YYYY-MM-DD
+  paymentRef: string;
+  remarks: string;
+  expenseLoggedId?: string;
+  updatedAt: string;
+}
+
+export interface ComputedSalaryBreakdown {
+  presentDays: number;
+  halfDays: number;
+  absentDays: number;
+  paidLeaveDays: number;
+  holidayDays: number;
+  unmarkedDays: number;
+  payableDays: number;
+  workingDaysBasis: number;
+  perDayRate: number;
+  earnedBasic: number;
+  overtimeHours: number;
+  overtimePay: number;
+  bonus: number;
+  grossEarnings: number;
+  advanceDeduction: number;
+  otherDeduction: number;
+  totalDeductions: number;
+  netPayable: number;
+}
+
+export type WorkStatus = 'pending' | 'completed';
+
+export type WorkPriority = 'normal' | 'urgent';
+
+export interface WorkItem {
+  id: string;
+  title: string;
+  category: ServiceCategory;
+  customerName: string;
+  customerPhone: string;
+  referenceNumber: string;
+  assignedWorkerId: string;
+  assignedWorkerName: string;
+  priority: WorkPriority;
+  dueDate: string; // YYYY-MM-DD or ''
+  quotedAmount: number;
+  notes: string;
+  status: WorkStatus;
+  createdAt: string;
+  completedAt?: string;
+}
+
 export type AppView =
   | 'billing'
+  | 'work'
   | 'history'
   | 'monitor'
   | 'expenses'
+  | 'staff'
   | 'services'
   | 'settings';

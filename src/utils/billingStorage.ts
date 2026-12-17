@@ -1,14 +1,19 @@
 import {
+  AttendanceMap,
   BillColorTheme,
   CashUpiAdjustment,
   CatalogService,
+  ComputedSalaryBreakdown,
   DiscountType,
   ExpenseEntry,
   InvoiceCalculations,
   InvoiceItem,
+  SalarySlipRecord,
   SavedInvoice,
   ShopProfile,
   ThemeMode,
+  WorkItem,
+  WorkerProfile,
 } from '../types/billing';
 
 const STORAGE_KEYS = {
@@ -20,6 +25,10 @@ const STORAGE_KEYS = {
   CASH_UPI_ADJUSTMENTS: 'charvi_csc_cash_upi_adj_v1',
   OPENING_CASH: 'charvi_csc_opening_cash_v1',
   THEME_MODE: 'charvi_csc_theme_mode_v1',
+  WORKERS: 'charvi_csc_workers_v1',
+  ATTENDANCE: 'charvi_csc_attendance_v1',
+  SALARY_SLIPS: 'charvi_csc_salary_slips_v1',
+  WORK_ITEMS: 'charvi_csc_work_items_v1',
 } as const;
 
 export const BILL_COLOR_THEMES: Record<
@@ -358,6 +367,184 @@ export function saveThemeMode(mode: ThemeMode): void {
   } catch {
     // Ignore storage quota errors
   }
+}
+
+export function loadWorkers(): WorkerProfile[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.WORKERS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveWorkers(workers: WorkerProfile[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadAttendance(): AttendanceMap {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.ATTENDANCE);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveAttendance(map: AttendanceMap): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadSalarySlips(): Record<string, SalarySlipRecord> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.SALARY_SLIPS);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveSalarySlips(slips: Record<string, SalarySlipRecord>): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.SALARY_SLIPS, JSON.stringify(slips));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadWorkItems(): WorkItem[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.WORK_ITEMS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveWorkItems(items: WorkItem[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.WORK_ITEMS, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function getDaysInMonth(monthKey: string): number {
+  const [yStr, mStr] = monthKey.split('-');
+  const year = Number(yStr);
+  const month = Number(mStr);
+  if (!year || !month) return 30;
+  return new Date(year, month, 0).getDate();
+}
+
+export function calculateMonthlySalary(
+  worker: WorkerProfile,
+  monthKey: string,
+  attendanceMap: AttendanceMap,
+  slip?: Partial<SalarySlipRecord>
+): ComputedSalaryBreakdown {
+  const totalCalendarDays = getDaysInMonth(monthKey);
+  let presentDays = 0;
+  let halfDays = 0;
+  let absentDays = 0;
+  let paidLeaveDays = 0;
+  let holidayDays = 0;
+  let unmarkedDays = 0;
+  let overtimeHours = 0;
+
+  for (let day = 1; day <= totalCalendarDays; day++) {
+    const dateStr = `${monthKey}-${String(day).padStart(2, '0')}`;
+    const entry = attendanceMap[`${worker.id}|${dateStr}`];
+    if (!entry) {
+      unmarkedDays += 1;
+      continue;
+    }
+    overtimeHours += Math.max(0, Number(entry.overtimeHours) || 0);
+    switch (entry.status) {
+      case 'present':
+        presentDays += 1;
+        break;
+      case 'half':
+        halfDays += 1;
+        break;
+      case 'absent':
+        absentDays += 1;
+        break;
+      case 'paid_leave':
+        paidLeaveDays += 1;
+        break;
+      case 'holiday':
+        holidayDays += 1;
+        break;
+    }
+  }
+
+  const payableDays = roundCurrency(
+    presentDays + halfDays * 0.5 + paidLeaveDays + holidayDays
+  );
+  const workingDaysBasis = Math.max(1, Number(worker.standardWorkingDays) || 26);
+  const monthlySalary = Math.max(0, Number(worker.monthlySalary) || 0);
+  const perDayRate = roundCurrency(monthlySalary / workingDaysBasis);
+
+  // If no attendance days have been marked yet in the month, show earnedBasic as 0
+  // so partial attendance calculates accurately pro-rata.
+  const earnedBasic = roundCurrency(
+    payableDays >= workingDaysBasis
+      ? monthlySalary
+      : (monthlySalary * payableDays) / workingDaysBasis
+  );
+
+  const overtimePay = roundCurrency(
+    overtimeHours * Math.max(0, Number(worker.overtimeHourlyRate) || 0)
+  );
+  const bonus = roundCurrency(Math.max(0, Number(slip?.bonus) || 0));
+  const grossEarnings = roundCurrency(earnedBasic + overtimePay + bonus);
+
+  const advanceDeduction = roundCurrency(
+    Math.max(0, Number(slip?.advanceDeduction) || 0)
+  );
+  const otherDeduction = roundCurrency(
+    Math.max(0, Number(slip?.otherDeduction) || 0)
+  );
+  const totalDeductions = roundCurrency(advanceDeduction + otherDeduction);
+  const netPayable = roundCurrency(Math.max(0, grossEarnings - totalDeductions));
+
+  return {
+    presentDays,
+    halfDays,
+    absentDays,
+    paidLeaveDays,
+    holidayDays,
+    unmarkedDays,
+    payableDays,
+    workingDaysBasis,
+    perDayRate,
+    earnedBasic,
+    overtimeHours: roundCurrency(overtimeHours),
+    overtimePay,
+    bonus,
+    grossEarnings,
+    advanceDeduction,
+    otherDeduction,
+    totalDeductions,
+    netPayable,
+  };
 }
 
 export function getNextInvoiceNumber(prefix: string): string {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeftRight,
+  ClipboardList,
   FilePlus2,
   History,
   Menu,
@@ -10,6 +11,7 @@ import {
   Settings,
   SlidersHorizontal,
   Sun,
+  Users,
   Wallet,
   X,
 } from 'lucide-react';
@@ -19,8 +21,11 @@ import ExpensesFinance from './components/ExpensesFinance';
 import InvoiceHistory from './components/InvoiceHistory';
 import ServiceCatalogManager from './components/ServiceCatalogManager';
 import SettingsView from './components/SettingsView';
+import WorkTracker from './components/WorkTracker';
+import WorkerAttendanceSalary from './components/WorkerAttendanceSalary';
 import {
   AppView,
+  AttendanceMap,
   CashUpiAdjustment,
   CatalogService,
   DiscountType,
@@ -28,9 +33,12 @@ import {
   InvoiceItem,
   PaymentMode,
   PrintFormat,
+  SalarySlipRecord,
   SavedInvoice,
   ShopProfile,
   ThemeMode,
+  WorkItem,
+  WorkerProfile,
 } from './types/billing';
 import {
   calculateInvoiceTotals,
@@ -39,27 +47,37 @@ import {
   getNextInvoiceNumber,
   incrementInvoiceSequence,
   isTodayIso,
+  loadAttendance,
   loadCashUpiAdjustments,
   loadExpenses,
   loadInvoices,
   loadOpeningCash,
+  loadSalarySlips,
   loadServices,
   loadShopProfile,
   loadThemeMode,
+  loadWorkItems,
+  loadWorkers,
+  saveAttendance,
   saveCashUpiAdjustments,
   saveExpenses,
   saveInvoices,
   saveOpeningCash,
+  saveSalarySlips,
   saveServices,
   saveShopProfile,
   saveThemeMode,
+  saveWorkItems,
+  saveWorkers,
 } from './utils/billingStorage';
 
 const VIEW_LABELS: Record<AppView, string> = {
   billing: 'Billing Counter',
+  work: 'Pending & Completed Work',
   history: 'Saved Invoices',
   monitor: 'UPI & Cash Monitor',
   expenses: 'Expenses & Finance',
+  staff: 'Worker Attendance & Salary',
   services: 'Service Prices',
   settings: 'Shop & UPI Settings',
 };
@@ -77,6 +95,12 @@ export default function App() {
     loadCashUpiAdjustments()
   );
   const [openingCash, setOpeningCash] = useState<number>(() => loadOpeningCash());
+  const [workers, setWorkers] = useState<WorkerProfile[]>(() => loadWorkers());
+  const [attendance, setAttendance] = useState<AttendanceMap>(() => loadAttendance());
+  const [salarySlips, setSalarySlips] = useState<Record<string, SalarySlipRecord>>(() =>
+    loadSalarySlips()
+  );
+  const [workItems, setWorkItems] = useState<WorkItem[]>(() => loadWorkItems());
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => loadThemeMode());
 
   // Active invoice draft state
@@ -147,6 +171,22 @@ export default function App() {
   useEffect(() => {
     saveOpeningCash(openingCash);
   }, [openingCash]);
+
+  useEffect(() => {
+    saveWorkers(workers);
+  }, [workers]);
+
+  useEffect(() => {
+    saveAttendance(attendance);
+  }, [attendance]);
+
+  useEffect(() => {
+    saveSalarySlips(salarySlips);
+  }, [salarySlips]);
+
+  useEffect(() => {
+    saveWorkItems(workItems);
+  }, [workItems]);
 
   // Recalculate totals live
   const calculations = useMemo(() => {
@@ -391,6 +431,29 @@ export default function App() {
     setAdjustments((prev) => prev.filter((a) => a.id !== id));
   };
 
+  const handleCreateBillFromWork = (work: WorkItem) => {
+    handleResetBill();
+    setCustomerName(work.customerName);
+    setCustomerPhone(work.customerPhone);
+    setReferenceNumber(work.referenceNumber);
+    setNotes(work.notes);
+    setItems([
+      {
+        id: createId('item'),
+        description: work.title,
+        qty: 1,
+        rate: work.quotedAmount > 0 ? work.quotedAmount : 0,
+      },
+    ]);
+    setActiveView('billing');
+    setSaveFeedback(`Drafted bill from "${work.title}"`);
+  };
+
+  const pendingWorkCount = useMemo(
+    () => workItems.filter((item) => item.status === 'pending').length,
+    [workItems]
+  );
+
   const navItems: Array<{
     id: AppView;
     label: string;
@@ -398,6 +461,12 @@ export default function App() {
     count?: number;
   }> = [
     { id: 'billing', label: 'Billing Counter', icon: ReceiptText },
+    {
+      id: 'work',
+      label: 'Pending & Done Work',
+      icon: ClipboardList,
+      count: pendingWorkCount,
+    },
     {
       id: 'history',
       label: 'Saved Invoices',
@@ -414,6 +483,12 @@ export default function App() {
       label: 'Expenses & Finance',
       icon: Wallet,
       count: expenses.length,
+    },
+    {
+      id: 'staff',
+      label: 'Staff & Payroll',
+      icon: Users,
+      count: workers.length,
     },
     { id: 'services', label: 'Service Prices', icon: SlidersHorizontal },
     { id: 'settings', label: 'Shop & UPI', icon: Settings },
@@ -692,6 +767,16 @@ export default function App() {
             />
           )}
 
+          {activeView === 'work' && (
+            <WorkTracker
+              workItems={workItems}
+              onWorkItemsChange={setWorkItems}
+              services={services}
+              workers={workers}
+              onCreateBillFromWork={handleCreateBillFromWork}
+            />
+          )}
+
           {activeView === 'history' && (
             <InvoiceHistory
               invoices={invoices}
@@ -726,6 +811,19 @@ export default function App() {
               onAddExpense={handleAddExpense}
               onUpdateExpense={handleUpdateExpense}
               onDeleteExpense={handleDeleteExpense}
+            />
+          )}
+
+          {activeView === 'staff' && (
+            <WorkerAttendanceSalary
+              profile={profile}
+              workers={workers}
+              onWorkersChange={setWorkers}
+              attendance={attendance}
+              onAttendanceChange={setAttendance}
+              salarySlips={salarySlips}
+              onSalarySlipsChange={setSalarySlips}
+              onLogSalaryExpense={handleAddExpense}
             />
           )}
 
